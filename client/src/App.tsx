@@ -13,6 +13,7 @@ import OrderConfirmation from "./pages/OrderConfirmation";
 import MyOrders from "./pages/MyOrders";
 import AdminPanel from "./pages/AdminPanel";
 import { CartProvider } from "./contexts/CartContext";
+import WhatsAppButton from "./components/WhatsAppButton";
 
 function Router() {
   return (
@@ -39,6 +40,7 @@ function App() {
           <CartProvider>
             <Toaster />
             <Router />
+            <WhatsAppButton />
           </CartProvider>
         </TooltipProvider>
       </ThemeProvider>

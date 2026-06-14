@@ -20,6 +20,7 @@ import {
   getOrderById,
 } from "./db";
 import { notifyOwner } from "./_core/notification";
+import { storagePut } from "./storage";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -190,6 +191,19 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         await deleteFragrance(input.id);
         return { success: true };
+      }),
+
+    uploadImage: adminProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileData: z.string(), // base64 encoded
+        contentType: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const buffer = Buffer.from(input.fileData, "base64");
+        const key = `fragrances/${Date.now()}-${input.fileName}`;
+        const { url } = await storagePut(key, buffer, input.contentType);
+        return { url };
       }),
 
     // Order management

@@ -42,6 +42,11 @@ function OrderCard({ order }: { order: any }) {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {order.paymentStatus === "paid" && (
+            <span className="text-xs px-2 py-1 rounded-full border bg-green-500/20 text-green-400 border-green-500/30">
+              paid
+            </span>
+          )}
           <span className={`text-xs px-2 py-1 rounded-full border ${statusColor(order.status)}`}>
             {order.status}
           </span>

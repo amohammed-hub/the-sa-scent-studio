@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Edit, Trash2, Package, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Loader2, Upload, ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
@@ -30,6 +30,38 @@ function FragranceForm({ onSuccess, initial }: { onSuccess: () => void; initial?
     featured: initial?.featured || 0,
     inStock: initial?.inStock ?? 1,
   });
+
+  const [uploading, setUploading] = useState(false);
+
+  const uploadImage = trpc.admin.uploadImage.useMutation();
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be less than 5MB");
+      return;
+    }
+    setUploading(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = (reader.result as string).split(",")[1];
+        const result = await uploadImage.mutateAsync({
+          fileName: file.name,
+          fileData: base64,
+          contentType: file.type,
+        });
+        setForm((prev: any) => ({ ...prev, imageUrl: result.url }));
+        toast.success("Image uploaded!");
+        setUploading(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      toast.error("Failed to upload image");
+      setUploading(false);
+    }
+  };
 
   const createMutation = trpc.admin.createFragrance.useMutation({
     onSuccess: () => { toast.success("Fragrance added!"); onSuccess(); },
@@ -83,8 +115,32 @@ function FragranceForm({ onSuccess, initial }: { onSuccess: () => void; initial?
       </div>
 
       <div>
-        <Label className="text-sm text-muted-foreground">Image URL</Label>
-        <Input value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} className="bg-secondary border-border mt-1" placeholder="https://..." />
+        <Label className="text-sm text-muted-foreground">Product Image</Label>
+        <div className="mt-1 space-y-2">
+          {form.imageUrl && (
+            <div className="relative w-24 h-24 rounded overflow-hidden border border-border">
+              <img src={form.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors">
+              <Upload className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">{uploading ? "Uploading..." : "Upload Image"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageUpload}
+                disabled={uploading}
+              />
+            </label>
+            {form.imageUrl && (
+              <button type="button" onClick={() => setForm({ ...form, imageUrl: "" })} className="text-xs text-destructive hover:underline">
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-4">

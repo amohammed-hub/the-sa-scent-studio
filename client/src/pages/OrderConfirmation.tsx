@@ -2,11 +2,13 @@ import Navbar from "@/components/Navbar";
 import { useParams } from "wouter";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Package } from "lucide-react";
+import { CheckCircle, Package, CreditCard } from "lucide-react";
 
 export default function OrderConfirmation() {
   const params = useParams<{ id: string }>();
   const orderId = params.id;
+  const searchParams = new URLSearchParams(window.location.search);
+  const paymentStatus = searchParams.get("payment");
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -23,6 +25,12 @@ export default function OrderConfirmation() {
             <div className="bg-secondary rounded-lg p-4 mb-6">
               <p className="text-primary font-mono text-2xl font-bold">#{orderId}</p>
             </div>
+            {paymentStatus === "success" && (
+              <div className="flex items-center justify-center gap-2 text-green-400 text-sm mb-4">
+                <CreditCard className="w-4 h-4" />
+                <span>Payment received successfully</span>
+              </div>
+            )}
             <p className="text-muted-foreground text-sm mb-8">
               We'll prepare your authentic decants with care and notify you once shipped.
             </p>

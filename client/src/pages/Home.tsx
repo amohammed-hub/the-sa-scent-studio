@@ -26,9 +26,9 @@ export default function Home() {
               Authentic Perfume Decants
             </p>
             <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-light leading-[0.9] mb-6">
-              <span className="gold-gradient">Studio SA</span>
+              <span className="gold-gradient">SA Scent</span>
               <br />
-              <span className="text-foreground">Scents</span>
+              <span className="text-foreground">Studio</span>
             </h1>
             <p className="text-muted-foreground text-lg md:text-xl max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed">
               Experience luxury fragrances without the commitment. Authentic decants from the world's most coveted perfume houses.
@@ -48,7 +48,7 @@ export default function Home() {
               <div className="absolute inset-0 gold-bg-gradient opacity-20 blur-3xl rounded-full scale-75" />
               <img
                 src="/manus-storage/label_mockup_bottle_7f7181af.png"
-                alt="Studio SA Scents Decant"
+                alt="SA Scent Studio Decant"
                 className="relative z-10 w-72 md:w-96 h-auto object-contain drop-shadow-2xl"
               />
             </div>
@@ -144,12 +144,12 @@ export default function Home() {
       <footer className="border-t border-border/30 py-12">
         <div className="container text-center">
           <img
-            src="/manus-storage/logo_dark_08f2546f.png"
-            alt="Studio SA Scents"
-            className="h-12 mx-auto mb-4"
+            src="/manus-storage/sa_scent_studio_logo_221a93b0.jpeg"
+            alt="SA Scent Studio"
+            className="h-16 mx-auto mb-4 rounded-full"
           />
           <p className="text-muted-foreground text-sm">Authentic Perfume Decants</p>
-          <p className="text-muted-foreground/60 text-xs mt-4">&copy; {new Date().getFullYear()} Studio SA Scents. All rights reserved.</p>
+          <p className="text-muted-foreground/60 text-xs mt-4">&copy; {new Date().getFullYear()} SA Scent Studio. All rights reserved.</p>
         </div>
       </footer>
     </div>

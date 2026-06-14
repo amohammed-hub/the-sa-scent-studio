@@ -15,6 +15,13 @@
       "when": 1781455013114,
       "tag": "0001_cool_shooting_star",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1781456442754,
+      "tag": "0002_parallel_ego",
+      "breakpoints": true
     }
   ]
 }

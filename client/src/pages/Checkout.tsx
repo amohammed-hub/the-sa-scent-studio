@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, CreditCard, Banknote } from "lucide-react";
 
 export default function Checkout() {
   const { items, totalAmount, clearCart } = useCart();
@@ -22,11 +22,52 @@ export default function Checkout() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("stripe");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const createOrder = trpc.order.create.useMutation({
-    onSuccess: (data) => {
-      clearCart();
-      navigate(`/order-confirmation/${data.orderId}`);
+    onSuccess: async (data) => {
+      if (paymentMethod === "stripe") {
+        // Create Stripe checkout session
+        setIsProcessing(true);
+        try {
+          const response = await fetch("/api/stripe/create-checkout-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              items: items.map((item) => ({
+                fragranceName: item.fragranceName,
+                size: item.size,
+                quantity: item.quantity,
+                price: item.price,
+              })),
+              orderId: data.orderId,
+              customerEmail: email,
+              customerName: name,
+              userId: user?.id,
+              origin: window.location.origin,
+            }),
+          });
+
+          const { url } = await response.json();
+          if (url) {
+            clearCart();
+            toast.info("Redirecting to payment page...");
+            window.open(url, "_blank");
+            navigate(`/order-confirmation/${data.orderId}`);
+          } else {
+            toast.error("Failed to create payment session");
+          }
+        } catch (err) {
+          toast.error("Payment processing error. Please try again.");
+        } finally {
+          setIsProcessing(false);
+        }
+      } else {
+        // Cash on delivery
+        clearCart();
+        navigate(`/order-confirmation/${data.orderId}`);
+      }
     },
     onError: (error) => {
       toast.error(error.message || "Failed to place order");
@@ -87,6 +128,8 @@ export default function Checkout() {
       })),
     });
   };
+
+  const isPending = createOrder.isPending || isProcessing;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -158,16 +201,61 @@ export default function Checkout() {
                 </div>
               </div>
 
+              {/* Payment Method */}
+              <div className="glass-card rounded-lg p-6 space-y-4">
+                <h3 className="font-serif text-xl mb-2">Payment Method</h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("stripe")}
+                    className={`p-4 rounded-lg border-2 transition-all duration-200 flex items-center gap-3 ${
+                      paymentMethod === "stripe"
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <CreditCard className={`w-5 h-5 ${paymentMethod === "stripe" ? "text-primary" : "text-muted-foreground"}`} />
+                    <div className="text-left">
+                      <p className={`text-sm font-medium ${paymentMethod === "stripe" ? "text-primary" : "text-foreground"}`}>
+                        Pay Online
+                      </p>
+                      <p className="text-xs text-muted-foreground">Credit/Debit Card</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("cod")}
+                    className={`p-4 rounded-lg border-2 transition-all duration-200 flex items-center gap-3 ${
+                      paymentMethod === "cod"
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <Banknote className={`w-5 h-5 ${paymentMethod === "cod" ? "text-primary" : "text-muted-foreground"}`} />
+                    <div className="text-left">
+                      <p className={`text-sm font-medium ${paymentMethod === "cod" ? "text-primary" : "text-foreground"}`}>
+                        Cash on Delivery
+                      </p>
+                      <p className="text-xs text-muted-foreground">Pay when you receive</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
               <Button
                 type="submit"
-                disabled={createOrder.isPending}
+                disabled={isPending}
                 className="w-full gold-bg-gradient text-primary-foreground py-6 uppercase tracking-wider text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {createOrder.isPending ? (
+                {isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Placing Order...
+                    {paymentMethod === "stripe" ? "Processing Payment..." : "Placing Order..."}
                   </>
+                ) : paymentMethod === "stripe" ? (
+                  `Pay Now — $${totalAmount.toFixed(2)}`
                 ) : (
                   `Place Order — $${totalAmount.toFixed(2)}`
                 )}

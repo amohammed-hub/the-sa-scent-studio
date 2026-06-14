@@ -14,3 +14,8 @@
 - [x] Owner notifications on new order placement
 - [x] Upload and use Studio SA Scents logo in header/hero
 - [x] Consistent "Studio SA Scents" branding across the site
+- [x] Rename brand from "Studio SA Scents" to "SA Scent Studio" across entire site
+- [x] Replace logo with user's circular black & gold ornate logo
+- [x] Add floating WhatsApp button for customer inquiries
+- [x] Integrate Stripe payment processing for online checkout
+- [x] Add product image upload capability in admin panel

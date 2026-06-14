@@ -174,3 +174,13 @@ export async function getOrderById(id: number) {
   const result = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
+
+export async function updateOrderPaymentStatus(id: number, paymentStatus: "unpaid" | "paid" | "refunded", stripePaymentIntentId?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const updateData: any = { paymentStatus };
+  if (stripePaymentIntentId) {
+    updateData.stripePaymentIntentId = stripePaymentIntentId;
+  }
+  await db.update(orders).set(updateData).where(eq(orders.id, id));
+}
