@@ -32,7 +32,7 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2">
           <img
             src="/manus-storage/sa_scent_studio_logo_221a93b0.jpeg"
-            alt="SA Scent Studio"
+            alt="The SA Scent Studio"
             className="h-10 md:h-12 w-auto rounded-full"
           />
         </Link>

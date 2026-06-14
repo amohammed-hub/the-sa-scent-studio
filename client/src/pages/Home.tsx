@@ -26,6 +26,8 @@ export default function Home() {
               Authentic Perfume Decants
             </p>
             <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-light leading-[0.9] mb-6">
+              <span className="text-foreground/60 text-4xl md:text-5xl lg:text-6xl">The</span>
+              <br />
               <span className="gold-gradient">SA Scent</span>
               <br />
               <span className="text-foreground">Studio</span>
@@ -44,12 +46,17 @@ export default function Home() {
           </div>
 
           <div className="flex-1 flex justify-center">
-            <div className="relative">
+            <div className="relative flex items-end gap-4">
               <div className="absolute inset-0 gold-bg-gradient opacity-20 blur-3xl rounded-full scale-75" />
               <img
-                src="/manus-storage/label_mockup_bottle_7f7181af.png"
-                alt="SA Scent Studio Decant"
-                className="relative z-10 w-72 md:w-96 h-auto object-contain drop-shadow-2xl"
+                src="/manus-storage/bottle_midnight_dusk_f4a59cc9.jpeg"
+                alt="The SA Scent Studio - Midnight Dusk"
+                className="relative z-10 w-48 md:w-56 h-auto object-contain drop-shadow-2xl rounded-lg"
+              />
+              <img
+                src="/manus-storage/bottle_green_gold_d8f464c6.jpeg"
+                alt="The SA Scent Studio - Signature Collection"
+                className="relative z-10 w-40 md:w-48 h-auto object-contain drop-shadow-2xl rounded-lg -ml-8 mt-8"
               />
             </div>
           </div>
@@ -145,11 +152,11 @@ export default function Home() {
         <div className="container text-center">
           <img
             src="/manus-storage/sa_scent_studio_logo_221a93b0.jpeg"
-            alt="SA Scent Studio"
+            alt="The SA Scent Studio"
             className="h-16 mx-auto mb-4 rounded-full"
           />
           <p className="text-muted-foreground text-sm">Authentic Perfume Decants</p>
-          <p className="text-muted-foreground/60 text-xs mt-4">&copy; {new Date().getFullYear()} SA Scent Studio. All rights reserved.</p>
+          <p className="text-muted-foreground/60 text-xs mt-4">&copy; {new Date().getFullYear()} The SA Scent Studio. All rights reserved.</p>
         </div>
       </footer>
     </div>

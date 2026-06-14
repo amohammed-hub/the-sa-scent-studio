@@ -19,3 +19,5 @@
 - [x] Add floating WhatsApp button for customer inquiries
 - [x] Integrate Stripe payment processing for online checkout
 - [x] Add product image upload capability in admin panel
+- [x] Rename brand from "SA Scent Studio" to "The SA Scent Studio" across entire site
+- [x] Add bottle mockup images to the website display/hero section
