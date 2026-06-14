@@ -1,6 +1,6 @@
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, fragrances, orders, orderItems, type InsertFragrance, type InsertOrder, type InsertOrderItem } from "../drizzle/schema";
+import { InsertUser, users, fragrances, orders, orderItems, wishlist, type InsertFragrance, type InsertOrder, type InsertOrderItem } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -183,4 +183,39 @@ export async function updateOrderPaymentStatus(id: number, paymentStatus: "unpai
     updateData.stripePaymentIntentId = stripePaymentIntentId;
   }
   await db.update(orders).set(updateData).where(eq(orders.id, id));
+}
+
+// ===== WISHLIST QUERIES =====
+
+export async function getWishlistByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(wishlist).where(eq(wishlist.userId, userId)).orderBy(desc(wishlist.createdAt));
+}
+
+export async function addToWishlist(userId: number, fragranceId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  // Check if already exists
+  const existing = await db.select().from(wishlist)
+    .where(and(eq(wishlist.userId, userId), eq(wishlist.fragranceId, fragranceId)))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+  await db.insert(wishlist).values({ userId, fragranceId });
+  return { userId, fragranceId };
+}
+
+export async function removeFromWishlist(userId: number, fragranceId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(wishlist).where(and(eq(wishlist.userId, userId), eq(wishlist.fragranceId, fragranceId)));
+}
+
+export async function isInWishlist(userId: number, fragranceId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.select().from(wishlist)
+    .where(and(eq(wishlist.userId, userId), eq(wishlist.fragranceId, fragranceId)))
+    .limit(1);
+  return result.length > 0;
 }

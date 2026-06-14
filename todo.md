@@ -37,3 +37,11 @@
 - [x] Add "How It Works" section explaining decanting process
 - [x] Add Instagram gallery/social proof section to landing page
 - [x] Create social media branding assets (bios, cover photos, post captions for FB & IG)
+- [x] Wishlist feature: database table for saved fragrances
+- [x] Wishlist feature: heart icon on catalog/product pages to add/remove
+- [x] Wishlist feature: dedicated wishlist page showing saved items
+- [x] Email notifications: order confirmation email on new order
+- [x] Email notifications: status update email when order status changes
+- [x] Fragrance quiz: interactive multi-step quiz (occasion, vibe, season, intensity)
+- [x] Fragrance quiz: recommendation engine matching quiz answers to fragrances
+- [x] Fragrance quiz: results page with matched fragrances and add-to-cart

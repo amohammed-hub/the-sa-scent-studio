@@ -1,11 +1,13 @@
 import Navbar from "@/components/Navbar";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { Sparkles, Search, Filter } from "lucide-react";
+import { Sparkles, Search, Filter, Heart } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { toast } from "sonner";
 
 export default function Catalog() {
   const { data: fragrances, isLoading } = trpc.fragrance.list.useQuery();
@@ -13,6 +15,16 @@ export default function Catalog() {
   const [genderFilter, setGenderFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const { formatPrice } = useCurrency();
+  const { isAuthenticated } = useAuth();
+  const { data: wishlistItems } = trpc.wishlist.list.useQuery(undefined, { enabled: isAuthenticated });
+  const utils = trpc.useUtils();
+  const toggleWishlist = trpc.wishlist.toggle.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.added ? "Added to wishlist" : "Removed from wishlist");
+      utils.wishlist.list.invalidate();
+    },
+  });
+  const wishlistIds = useMemo(() => new Set(wishlistItems?.map((w: any) => w.fragranceId) || []), [wishlistItems]);
 
   const categories = useMemo(() => {
     if (!fragrances) return [];
@@ -95,7 +107,16 @@ export default function Catalog() {
           ) : filtered.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filtered.map((fragrance) => (
-                <Link key={fragrance.id} href={`/fragrance/${fragrance.id}`}>
+                <div key={fragrance.id} className="relative">
+                  {isAuthenticated && (
+                    <button
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWishlist.mutate({ fragranceId: fragrance.id }); }}
+                      className="absolute top-3 right-3 z-10 p-2 bg-background/80 backdrop-blur-sm rounded-full hover:scale-110 transition-transform"
+                    >
+                      <Heart className={`w-4 h-4 transition-colors ${wishlistIds.has(fragrance.id) ? "fill-red-500 text-red-500" : "text-muted-foreground hover:text-red-400"}`} />
+                    </button>
+                  )}
+                  <Link href={`/fragrance/${fragrance.id}`}>
                   <div className="glass-card rounded-lg overflow-hidden group cursor-pointer transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 h-full">
                     <div className="aspect-square bg-gradient-to-br from-secondary to-background flex items-center justify-center overflow-hidden">
                       {fragrance.imageUrl ? (
@@ -122,6 +143,7 @@ export default function Catalog() {
                     </div>
                   </div>
                 </Link>
+                </div>
               ))}
             </div>
           ) : (

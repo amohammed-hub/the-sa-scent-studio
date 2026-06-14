@@ -4,10 +4,11 @@ import { useParams, useLocation } from "wouter";
 import { useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, ArrowLeft, Sparkles, Check } from "lucide-react";
+import { ShoppingBag, ArrowLeft, Sparkles, Check, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "wouter";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function ProductDetail() {
   const params = useParams<{ id: string }>();
@@ -15,8 +16,22 @@ export default function ProductDetail() {
   const { data: fragrance, isLoading } = trpc.fragrance.getById.useQuery({ id }, { enabled: id > 0 });
   const { addItem } = useCart();
   const { formatPrice } = useCurrency();
+  const { isAuthenticated } = useAuth();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [, navigate] = useLocation();
+
+  const { data: wishlistStatus } = trpc.wishlist.check.useQuery(
+    { fragranceId: id },
+    { enabled: isAuthenticated && id > 0 }
+  );
+  const utils = trpc.useUtils();
+  const toggleWishlist = trpc.wishlist.toggle.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.added ? "Added to wishlist" : "Removed from wishlist");
+      utils.wishlist.check.invalidate({ fragranceId: id });
+      utils.wishlist.list.invalidate();
+    },
+  });
 
   if (isLoading) {
     return (
@@ -101,8 +116,24 @@ export default function ProductDetail() {
 
             {/* Details */}
             <div className="flex flex-col">
-              <p className="text-primary uppercase tracking-[0.2em] text-sm mb-2">{fragrance.brand}</p>
-              <h1 className="font-serif text-3xl md:text-4xl text-foreground mb-2">{fragrance.name}</h1>
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-primary uppercase tracking-[0.2em] text-sm mb-2">{fragrance.brand}</p>
+                  <h1 className="font-serif text-3xl md:text-4xl text-foreground mb-2">{fragrance.name}</h1>
+                </div>
+                {isAuthenticated && (
+                  <button
+                    onClick={() => toggleWishlist.mutate({ fragranceId: fragrance.id })}
+                    className="p-2 hover:scale-110 transition-transform"
+                  >
+                    <Heart
+                      className={`w-6 h-6 transition-colors ${
+                        wishlistStatus?.inWishlist ? "fill-red-500 text-red-500" : "text-muted-foreground hover:text-red-400"
+                      }`}
+                    />
+                  </button>
+                )}
+              </div>
               <p className="text-muted-foreground text-sm capitalize mb-6">{fragrance.gender}</p>
 
               {fragrance.description && (

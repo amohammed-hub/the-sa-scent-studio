@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
-import { ShoppingBag, User, Menu, X, LogOut } from "lucide-react";
+import { ShoppingBag, User, Menu, X, LogOut, Heart, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -15,6 +15,7 @@ export default function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/catalog", label: "Collection" },
+    { href: "/quiz", label: "Find Your Scent" },
   ];
 
   if (isAuthenticated) {
@@ -57,6 +58,11 @@ export default function Navbar() {
           <div className="hidden md:block">
             <CurrencySelector />
           </div>
+          {isAuthenticated && (
+            <Link href="/wishlist" className="relative p-2 hover:text-primary transition-colors">
+              <Heart className="w-5 h-5" />
+            </Link>
+          )}
           <Link href="/cart" className="relative p-2 hover:text-primary transition-colors">
             <ShoppingBag className="w-5 h-5" />
             {totalItems > 0 && (

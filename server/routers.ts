@@ -18,8 +18,13 @@ import {
   getAllOrders,
   updateOrderStatus,
   getOrderById,
+  getWishlistByUserId,
+  addToWishlist,
+  removeFromWishlist,
+  isInWishlist,
 } from "./db";
 import { notifyOwner } from "./_core/notification";
+import { sendOrderConfirmationEmail, sendOrderStatusUpdateEmail } from "./emailNotifications";
 import { storagePut } from "./storage";
 
 // Admin-only procedure
@@ -137,14 +142,18 @@ export const appRouter = router({
           }))
         );
 
-        // Notify owner about new order
+        // Send order confirmation email and notify owner
         try {
-          await notifyOwner({
-            title: `New Order #${orderId}`,
-            content: `New order from ${input.customerName} for ${input.items.length} item(s). Total: $${totalAmount.toFixed(2)}${input.promoCode ? ` (Promo: ${input.promoCode})` : ""}`,
+          await sendOrderConfirmationEmail({
+            orderId,
+            customerName: input.customerName,
+            customerEmail: input.customerEmail || "",
+            items: input.items,
+            totalAmount,
+            shippingAddress: input.shippingAddress || "",
           });
         } catch (e) {
-          console.error("Failed to notify owner:", e);
+          console.error("Failed to send order confirmation:", e);
         }
 
         return { orderId, totalAmount };
@@ -164,6 +173,32 @@ export const appRouter = router({
           throw new TRPCError({ code: "FORBIDDEN" });
         }
         return getOrderItemsByOrderId(input.orderId);
+      }),
+  }),
+
+  // Wishlist routes
+  wishlist: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const items = await getWishlistByUserId(ctx.user.id);
+      return items;
+    }),
+    toggle: protectedProcedure
+      .input(z.object({ fragranceId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const exists = await isInWishlist(ctx.user.id, input.fragranceId);
+        if (exists) {
+          await removeFromWishlist(ctx.user.id, input.fragranceId);
+          return { added: false };
+        } else {
+          await addToWishlist(ctx.user.id, input.fragranceId);
+          return { added: true };
+        }
+      }),
+    check: protectedProcedure
+      .input(z.object({ fragranceId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        const exists = await isInWishlist(ctx.user.id, input.fragranceId);
+        return { inWishlist: exists };
       }),
   }),
 
@@ -254,6 +289,20 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         await updateOrderStatus(input.id, input.status);
+        // Send email notification about status change
+        const order = await getOrderById(input.id);
+        if (order?.customerEmail) {
+          try {
+            await sendOrderStatusUpdateEmail(
+              input.id,
+              order.customerEmail,
+              order.customerName || "Customer",
+              input.status
+            );
+          } catch (e) {
+            console.error("Failed to send status update email:", e);
+          }
+        }
         return { success: true };
       }),
 

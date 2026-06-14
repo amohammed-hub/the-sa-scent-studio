@@ -13,6 +13,8 @@ import OrderConfirmation from "./pages/OrderConfirmation";
 import MyOrders from "./pages/MyOrders";
 import AdminPanel from "./pages/AdminPanel";
 import Login from "./pages/Login";
+import Wishlist from "./pages/Wishlist";
+import FragranceQuiz from "./pages/FragranceQuiz";
 import { CartProvider } from "./contexts/CartContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -27,6 +29,8 @@ function Router() {
       <Route path="/checkout" component={Checkout} />
       <Route path="/order-confirmation/:id" component={OrderConfirmation} />
       <Route path="/my-orders" component={MyOrders} />
+      <Route path="/wishlist" component={Wishlist} />
+      <Route path="/quiz" component={FragranceQuiz} />
       <Route path="/admin" component={AdminPanel} />
       <Route path="/login" component={Login} />
       <Route path="/404" component={NotFound} />
