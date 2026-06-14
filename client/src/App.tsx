@@ -44,7 +44,7 @@ function App() {
             <CartProvider>
               <Toaster />
               <Router />
-              <WhatsAppButton />
+              <WhatsAppButton phoneNumber="916301742267" />
             </CartProvider>
           </CurrencyProvider>
         </TooltipProvider>

@@ -33,3 +33,7 @@
 - [x] Add progress indicator in checkout steps
 - [x] Edit bottle mockup images to show correct brand name "The SA Scent Studio"
 - [x] Implement geo-based currency detection (show prices in user's local currency)
+- [x] Configure WhatsApp button with number +91 6301742267
+- [x] Add "How It Works" section explaining decanting process
+- [x] Add Instagram gallery/social proof section to landing page
+- [x] Create social media branding assets (bios, cover photos, post captions for FB & IG)
