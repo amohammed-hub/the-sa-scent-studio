@@ -56,9 +56,28 @@ export const appRouter = router({
     }),
   }),
 
+  // Promo code validation
+  promo: router({
+    validate: publicProcedure
+      .input(z.object({ code: z.string() }))
+      .mutation(({ input }) => {
+        const code = input.code.trim().toUpperCase();
+        const validCodes: Record<string, { discount: number; description: string }> = {
+          WELCOME10: { discount: 10, description: "10% off your first order" },
+          FIRST20: { discount: 20, description: "20% off - new customer special" },
+          SCENT15: { discount: 15, description: "15% off entire order" },
+        };
+        const promo = validCodes[code];
+        if (!promo) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid promo code" });
+        }
+        return { code, discount: promo.discount, description: promo.description };
+      }),
+  }),
+
   // Order routes
   order: router({
-    create: protectedProcedure
+    create: publicProcedure
       .input(
         z.object({
           customerName: z.string().min(1),
@@ -66,6 +85,8 @@ export const appRouter = router({
           customerPhone: z.string().optional(),
           shippingAddress: z.string().min(1),
           notes: z.string().optional(),
+          promoCode: z.string().optional(),
+          shippingCost: z.number().optional(),
           items: z.array(
             z.object({
               fragranceId: z.number(),
@@ -78,10 +99,23 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
-        const totalAmount = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+        // Validate promo code server-side
+        let discountPercent = 0;
+        if (input.promoCode) {
+          const code = input.promoCode.trim().toUpperCase();
+          const validCodes: Record<string, number> = { WELCOME10: 10, FIRST20: 20, SCENT15: 15 };
+          discountPercent = validCodes[code] || 0;
+        }
+        const discountAmount = (subtotal * discountPercent) / 100;
+        const shippingCost = input.shippingCost || 0;
+        const totalAmount = subtotal - discountAmount + shippingCost;
+
+        const userId = ctx.user?.id || null;
 
         const result = await createOrder({
-          userId: ctx.user.id,
+          userId,
           customerName: input.customerName,
           customerEmail: input.customerEmail,
           customerPhone: input.customerPhone,
@@ -107,7 +141,7 @@ export const appRouter = router({
         try {
           await notifyOwner({
             title: `New Order #${orderId}`,
-            content: `New order from ${input.customerName} for ${input.items.length} item(s). Total: $${totalAmount.toFixed(2)}`,
+            content: `New order from ${input.customerName} for ${input.items.length} item(s). Total: $${totalAmount.toFixed(2)}${input.promoCode ? ` (Promo: ${input.promoCode})` : ""}`,
           });
         } catch (e) {
           console.error("Failed to notify owner:", e);

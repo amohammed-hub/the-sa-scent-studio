@@ -21,3 +21,13 @@
 - [x] Add product image upload capability in admin panel
 - [x] Rename brand from "SA Scent Studio" to "The SA Scent Studio" across entire site
 - [x] Add bottle mockup images to the website display/hero section
+- [x] Add sign-in page with Google and Email login options + guest checkout
+- [x] Add worldwide shipping address form with country selector dropdown
+- [x] Enhanced multi-step checkout flow (Cart → Shipping → Payment → Confirmation)
+- [x] Add shipping cost calculation based on country
+- [x] Add promo/coupon code support at checkout
+- [x] Add guest checkout option (no forced login)
+- [x] Display payment method icons (Visa, Mastercard) and online payment option
+- [x] Add order notes/special instructions field
+- [x] Add estimated delivery time display
+- [x] Add progress indicator in checkout steps

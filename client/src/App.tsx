@@ -12,6 +12,7 @@ import Checkout from "./pages/Checkout";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import MyOrders from "./pages/MyOrders";
 import AdminPanel from "./pages/AdminPanel";
+import Login from "./pages/Login";
 import { CartProvider } from "./contexts/CartContext";
 import WhatsAppButton from "./components/WhatsAppButton";
 
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/order-confirmation/:id" component={OrderConfirmation} />
       <Route path="/my-orders" component={MyOrders} />
       <Route path="/admin" component={AdminPanel} />
+      <Route path="/login" component={Login} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

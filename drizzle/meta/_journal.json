@@ -22,6 +22,13 @@
       "when": 1781456442754,
       "tag": "0002_parallel_ego",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1781458978665,
+      "tag": "0003_loving_sway",
+      "breakpoints": true
     }
   ]
 }

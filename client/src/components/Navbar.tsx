@@ -1,6 +1,5 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
 import { useCart } from "@/contexts/CartContext";
 import { ShoppingBag, User, Menu, X, LogOut } from "lucide-react";
 import { useState } from "react";
@@ -71,12 +70,12 @@ export default function Navbar() {
               </Button>
             </div>
           ) : (
-            <a href={getLoginUrl()} className="hidden md:block">
+            <Link href="/login" className="hidden md:block">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
                 <User className="w-4 h-4 mr-1" />
                 Sign In
               </Button>
-            </a>
+            </Link>
           )}
 
           {/* Mobile menu toggle */}
@@ -106,9 +105,9 @@ export default function Navbar() {
               </Link>
             ))}
             {!isAuthenticated && (
-              <a href={getLoginUrl()} className="text-sm uppercase tracking-widest py-2 text-muted-foreground">
+              <Link href="/login" onClick={() => setMobileOpen(false)} className="text-sm uppercase tracking-widest py-2 text-muted-foreground">
                 Sign In
-              </a>
+              </Link>
             )}
             {isAuthenticated && (
               <button onClick={() => { logout(); setMobileOpen(false); }} className="text-sm uppercase tracking-widest py-2 text-muted-foreground text-left">
