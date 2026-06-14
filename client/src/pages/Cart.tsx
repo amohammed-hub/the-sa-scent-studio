@@ -3,9 +3,11 @@ import { useCart } from "@/contexts/CartContext";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function Cart() {
   const { items, removeItem, updateQuantity, totalAmount, totalItems } = useCart();
+  const { formatPrice } = useCurrency();
 
   if (items.length === 0) {
     return (
@@ -52,7 +54,7 @@ export default function Cart() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-primary uppercase tracking-wider">{item.brand}</p>
                     <p className="font-serif text-foreground truncate">{item.fragranceName}</p>
-                    <p className="text-sm text-muted-foreground">{item.size} — ${item.price.toFixed(2)}</p>
+                    <p className="text-sm text-muted-foreground">{item.size} — {formatPrice(item.price)}</p>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -72,7 +74,7 @@ export default function Cart() {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-foreground font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</p>
                     <button
                       onClick={() => removeItem(item.fragranceId, item.size)}
                       className="text-destructive/60 hover:text-destructive transition-colors mt-1"
@@ -90,7 +92,7 @@ export default function Cart() {
               <div className="space-y-2 mb-4 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Items ({totalItems})</span>
-                  <span>${totalAmount.toFixed(2)}</span>
+                  <span>{formatPrice(totalAmount)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
@@ -100,7 +102,7 @@ export default function Cart() {
               <div className="border-t border-border pt-4 mb-6">
                 <div className="flex justify-between font-medium text-lg">
                   <span>Total</span>
-                  <span className="text-primary">${totalAmount.toFixed(2)}</span>
+                  <span className="text-primary">{formatPrice(totalAmount)}</span>
                 </div>
               </div>
               <Link href="/checkout">

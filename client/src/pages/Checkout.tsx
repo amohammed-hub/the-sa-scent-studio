@@ -13,12 +13,14 @@ import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 import { Loader2, CreditCard, Banknote, Truck, MapPin, ShieldCheck, Package, Tag, Check, ChevronRight } from "lucide-react";
 import { countries, getShippingCost, getEstimatedDelivery } from "@/lib/countries";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 type CheckoutStep = "shipping" | "payment" | "review";
 
 export default function Checkout() {
   const { items, totalAmount, clearCart } = useCart();
   const { user, isAuthenticated } = useAuth();
+  const { formatPrice } = useCurrency();
   const [, navigate] = useLocation();
 
   // Step management
@@ -403,7 +405,7 @@ export default function Checkout() {
                       <div>
                         <p className="text-sm font-medium">Estimated Delivery: {estimatedDelivery} business days</p>
                         <p className="text-xs text-muted-foreground">
-                          Shipping to {countries.find(c => c.code === country)?.name} — ${shippingCost.toFixed(2)}
+                          Shipping to {countries.find(c => c.code === country)?.name} — {formatPrice(shippingCost)}
                         </p>
                       </div>
                     </div>
@@ -597,7 +599,7 @@ export default function Checkout() {
                           <p className="font-medium">{item.fragranceName}</p>
                           <p className="text-xs text-muted-foreground">{item.size} x {item.quantity}</p>
                         </div>
-                        <span className="text-primary">${(item.price * item.quantity).toFixed(2)}</span>
+                        <span className="text-primary">{formatPrice(item.price * item.quantity)}</span>
                       </div>
                     ))}
                   </div>
@@ -628,9 +630,9 @@ export default function Checkout() {
                           {paymentMethod === "stripe" ? "Processing..." : "Placing Order..."}
                         </>
                       ) : paymentMethod === "stripe" ? (
-                        `Pay Now — $${finalTotal.toFixed(2)}`
+                        `Pay Now — ${formatPrice(finalTotal)}`
                       ) : (
-                        `Place Order — $${finalTotal.toFixed(2)}`
+                        `Place Order — ${formatPrice(finalTotal)}`
                       )}
                     </Button>
                   </div>
@@ -648,7 +650,7 @@ export default function Checkout() {
                     <span className="text-muted-foreground truncate mr-2">
                       {item.fragranceName} ({item.size}) x{item.quantity}
                     </span>
-                    <span className="flex-shrink-0">${(item.price * item.quantity).toFixed(2)}</span>
+                    <span className="flex-shrink-0">{formatPrice(item.price * item.quantity)}</span>
                   </div>
                 ))}
               </div>
@@ -656,19 +658,19 @@ export default function Checkout() {
               <div className="border-t border-border pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(subtotal)}</span>
                 </div>
 
                 {promoApplied && (
                   <div className="flex justify-between text-sm text-green-500">
                     <span>Discount ({discount}%)</span>
-                    <span>-${discountAmount.toFixed(2)}</span>
+                    <span>-{formatPrice(discountAmount)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Shipping</span>
-                  <span>{country ? `$${shippingCost.toFixed(2)}` : "Select country"}</span>
+                  <span>{country ? formatPrice(shippingCost) : "Select country"}</span>
                 </div>
 
                 {estimatedDelivery && (
@@ -682,7 +684,7 @@ export default function Checkout() {
               <div className="border-t border-border pt-4 mt-4">
                 <div className="flex justify-between font-medium text-lg">
                   <span>Total</span>
-                  <span className="text-primary">${finalTotal.toFixed(2)}</span>
+                  <span className="text-primary">{formatPrice(finalTotal)}</span>
                 </div>
               </div>
 

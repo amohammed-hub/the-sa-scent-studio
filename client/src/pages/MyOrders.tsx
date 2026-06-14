@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Package, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 function statusColor(status: string) {
   switch (status) {
@@ -20,6 +21,7 @@ function statusColor(status: string) {
 }
 
 function OrderCard({ order }: { order: any }) {
+  const { formatPrice } = useCurrency();
   const [expanded, setExpanded] = useState(false);
   const { data: items } = trpc.order.getOrderItems.useQuery(
     { orderId: order.id },
@@ -50,7 +52,7 @@ function OrderCard({ order }: { order: any }) {
           <span className={`text-xs px-2 py-1 rounded-full border ${statusColor(order.status)}`}>
             {order.status}
           </span>
-          <span className="text-primary font-medium">${order.totalAmount}</span>
+          <span className="text-primary font-medium">{formatPrice(Number(order.totalAmount))}</span>
           {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
         </div>
       </div>
@@ -64,7 +66,7 @@ function OrderCard({ order }: { order: any }) {
                   <span className="text-muted-foreground">
                     {item.fragranceName} ({item.size}) x{item.quantity}
                   </span>
-                  <span>${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                  <span>{formatPrice(parseFloat(item.price) * item.quantity)}</span>
                 </div>
               ))}
             </div>

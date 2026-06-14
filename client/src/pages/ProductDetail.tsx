@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { ShoppingBag, ArrowLeft, Sparkles, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "wouter";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function ProductDetail() {
   const params = useParams<{ id: string }>();
   const id = parseInt(params.id || "0");
   const { data: fragrance, isLoading } = trpc.fragrance.getById.useQuery({ id }, { enabled: id > 0 });
   const { addItem } = useCart();
+  const { formatPrice } = useCurrency();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [, navigate] = useLocation();
 
@@ -147,7 +149,7 @@ export default function ProductDetail() {
                       }`}
                     >
                       <p className="font-medium text-lg">{size.label}</p>
-                      <p className="text-sm mt-1">${size.price}</p>
+                      <p className="text-sm mt-1">{formatPrice(Number(size.price))}</p>
                     </button>
                   ))}
                 </div>
@@ -160,7 +162,7 @@ export default function ProductDetail() {
                 className="gold-bg-gradient text-primary-foreground py-6 text-sm uppercase tracking-wider font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 <ShoppingBag className="w-4 h-4 mr-2" />
-                Add to Cart {selectedPrice && `— $${selectedPrice}`}
+                Add to Cart {selectedPrice && `— ${formatPrice(Number(selectedPrice))}`}
               </Button>
             </div>
           </div>

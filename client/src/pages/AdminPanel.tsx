@@ -12,6 +12,7 @@ import { Plus, Edit, Trash2, Package, Loader2, Upload, ImageIcon } from "lucide-
 import { useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 function FragranceForm({ onSuccess, initial }: { onSuccess: () => void; initial?: any }) {
   const [form, setForm] = useState({
@@ -212,6 +213,7 @@ function FragranceForm({ onSuccess, initial }: { onSuccess: () => void; initial?
 }
 
 function OrdersTab() {
+  const { formatPrice } = useCurrency();
   const { data: orders, isLoading } = trpc.admin.getAllOrders.useQuery();
   const utils = trpc.useUtils();
   const updateStatus = trpc.admin.updateOrderStatus.useMutation({
@@ -241,7 +243,7 @@ function OrdersTab() {
                 <Package className="w-4 h-4 text-primary" />
                 <span className="font-medium">#{order.id}</span>
                 <span className="text-sm text-muted-foreground">{order.customerName}</span>
-                <span className="text-sm text-primary">${order.totalAmount}</span>
+                <span className="text-sm text-primary">{formatPrice(Number(order.totalAmount))}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 {new Date(order.createdAt).toLocaleString()} | {order.shippingAddress}
@@ -268,7 +270,7 @@ function OrdersTab() {
               {orderItems.map((item: any) => (
                 <div key={item.id} className="flex justify-between text-sm py-1">
                   <span className="text-muted-foreground">{item.fragranceName} ({item.size}) x{item.quantity}</span>
-                  <span>${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                  <span>{formatPrice(parseFloat(item.price) * item.quantity)}</span>
                 </div>
               ))}
             </div>

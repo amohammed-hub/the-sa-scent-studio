@@ -31,3 +31,5 @@
 - [x] Add order notes/special instructions field
 - [x] Add estimated delivery time display
 - [x] Add progress indicator in checkout steps
+- [x] Edit bottle mockup images to show correct brand name "The SA Scent Studio"
+- [x] Implement geo-based currency detection (show prices in user's local currency)

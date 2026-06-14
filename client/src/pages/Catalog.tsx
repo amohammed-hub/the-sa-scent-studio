@@ -5,12 +5,14 @@ import { Sparkles, Search, Filter } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function Catalog() {
   const { data: fragrances, isLoading } = trpc.fragrance.list.useQuery();
   const [search, setSearch] = useState("");
   const [genderFilter, setGenderFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const { formatPrice } = useCurrency();
 
   const categories = useMemo(() => {
     if (!fragrances) return [];
@@ -113,9 +115,9 @@ export default function Catalog() {
                         <p className="text-xs text-muted-foreground/70 mb-3 line-clamp-1">Notes: {fragrance.topNotes}</p>
                       )}
                       <div className="flex gap-2 text-xs text-muted-foreground">
-                        {fragrance.price5ml && <span className="bg-secondary px-2 py-1 rounded">5ml: ${fragrance.price5ml}</span>}
-                        {fragrance.price10ml && <span className="bg-secondary px-2 py-1 rounded">10ml: ${fragrance.price10ml}</span>}
-                        {fragrance.price30ml && <span className="bg-secondary px-2 py-1 rounded">30ml: ${fragrance.price30ml}</span>}
+                        {fragrance.price5ml && <span className="bg-secondary px-2 py-1 rounded">5ml: {formatPrice(Number(fragrance.price5ml))}</span>}
+                        {fragrance.price10ml && <span className="bg-secondary px-2 py-1 rounded">10ml: {formatPrice(Number(fragrance.price10ml))}</span>}
+                        {fragrance.price30ml && <span className="bg-secondary px-2 py-1 rounded">30ml: {formatPrice(Number(fragrance.price30ml))}</span>}
                       </div>
                     </div>
                   </div>

@@ -4,6 +4,7 @@ import { useCart } from "@/contexts/CartContext";
 import { ShoppingBag, User, Menu, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CurrencySelector } from "@/components/CurrencySelector";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -53,6 +54,9 @@ export default function Navbar() {
 
         {/* Right side */}
         <div className="flex items-center gap-3">
+          <div className="hidden md:block">
+            <CurrencySelector />
+          </div>
           <Link href="/cart" className="relative p-2 hover:text-primary transition-colors">
             <ShoppingBag className="w-5 h-5" />
             {totalItems > 0 && (

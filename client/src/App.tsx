@@ -14,6 +14,7 @@ import MyOrders from "./pages/MyOrders";
 import AdminPanel from "./pages/AdminPanel";
 import Login from "./pages/Login";
 import { CartProvider } from "./contexts/CartContext";
+import { CurrencyProvider } from "./contexts/CurrencyContext";
 import WhatsAppButton from "./components/WhatsAppButton";
 
 function Router() {
@@ -39,11 +40,13 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
-          <CartProvider>
-            <Toaster />
-            <Router />
-            <WhatsAppButton />
-          </CartProvider>
+          <CurrencyProvider>
+            <CartProvider>
+              <Toaster />
+              <Router />
+              <WhatsAppButton />
+            </CartProvider>
+          </CurrencyProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

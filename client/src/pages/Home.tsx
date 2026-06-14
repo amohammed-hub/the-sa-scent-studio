@@ -3,9 +3,11 @@ import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Shield, Truck } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function Home() {
   const { data: featured, isLoading } = trpc.fragrance.featured.useQuery();
+  const { formatPrice } = useCurrency();
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -49,12 +51,12 @@ export default function Home() {
             <div className="relative flex items-end gap-4">
               <div className="absolute inset-0 gold-bg-gradient opacity-20 blur-3xl rounded-full scale-75" />
               <img
-                src="/manus-storage/bottle_midnight_dusk_f4a59cc9.jpeg"
+                src="/manus-storage/bottle_midnight_dusk_1983ee13.png"
                 alt="The SA Scent Studio - Midnight Dusk"
                 className="relative z-10 w-48 md:w-56 h-auto object-contain drop-shadow-2xl rounded-lg"
               />
               <img
-                src="/manus-storage/bottle_green_gold_d8f464c6.jpeg"
+                src="/manus-storage/bottle_green_gold_a03e65ac.png"
                 alt="The SA Scent Studio - Signature Collection"
                 className="relative z-10 w-40 md:w-48 h-auto object-contain drop-shadow-2xl rounded-lg -ml-8 mt-8"
               />
@@ -123,7 +125,7 @@ export default function Home() {
                       <p className="text-xs text-primary uppercase tracking-wider mb-1">{fragrance.brand}</p>
                       <h3 className="font-serif text-xl text-foreground mb-2">{fragrance.name}</h3>
                       <p className="text-muted-foreground text-sm">
-                        From ${fragrance.price5ml || fragrance.price10ml || "—"}
+                        From {formatPrice(Number(fragrance.price5ml || fragrance.price10ml || 0))}
                       </p>
                     </div>
                   </div>
